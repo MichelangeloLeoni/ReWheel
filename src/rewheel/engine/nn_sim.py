@@ -402,10 +402,15 @@ class NeuralNetwork:
         )
 
         # Compute requested metrics
-        return compute_metrics(
+        results = compute_metrics(
             output_vector=prediction,
             target_vector=target_vector,
             metrics=metrics,
             threshold=threshold,
             network=self
         )
+
+        if 'ACC' in results.keys():
+            print(f"Accuracy: {results['ACC']*100:.3g}%")
+
+        return results
