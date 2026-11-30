@@ -9,6 +9,7 @@ def plot_loss(
         validation_loss: bool = True,
         file_path: str | None = None,
         log_scale: bool = False,
+        init_run: bool = False,
         **kwargs
         ) -> None:
     """
@@ -47,6 +48,14 @@ def plot_loss(
         else None
     )
 
+    if not init_run:
+        loss = loss[1:]
+        valid_loss = (
+            valid_loss[1:]
+            if valid_loss is not None
+            else None
+        )
+
     epochs = np.arange(1, len(loss) + 1)
 
     fig, ax = plt.subplots(
@@ -66,6 +75,94 @@ def plot_loss(
 
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Loss")
+
+    if log_scale:
+        ax.set_yscale("log")
+
+    ax.grid(visible=show_grid, linestyle=linestyle, alpha=0.5)
+    ax.legend()
+
+    fig.tight_layout()
+
+    if file_path is not None:
+        fig.savefig(file_path, dpi=300, bbox_inches="tight")
+        plt.close(fig)
+    else:
+        plt.show()
+
+def plot_accuracy(
+        network: NeuralNetwork,
+        validation_loss: bool = True,
+        file_path: str | None = None,
+        log_scale: bool = False,
+        init_run: bool = False,
+        **kwargs
+        ) -> None:
+    """
+    Plot the training and validation loss over epochs.
+
+    Parameters
+    ----------
+    loss : list of float
+        Training loss values, one for each epoch.
+    valid_loss : list of float or None, default=None
+        Validation loss values, one for each epoch.
+        If None, only the training loss is plotted.
+    file_path : str or None, default=None
+        Path where the plot should be saved.
+        If None, the plot is displayed instead.
+    log_scale : bool, default=False
+        If True set the plot y-axis scale to logarithmic.
+    **kwargs
+        Additional keyword arguments for plot customization:
+        - figsize : tuple of float, optional
+            Figure dimensions in inches. Defaults to (10, 6).
+        - show_grid : bool, optional
+            Whether to display the plot grid. Defaults to True.
+        - linestyle : str, optional
+            Grid line style. Defaults to '--'.
+    """
+    figsize = kwargs.get("figsize", (10, 6))
+    show_grid = kwargs.get("show_grid", True)
+    linestyle = kwargs.get("linestyle", "--")
+
+    metrics = network.training_log.metrics
+    acc = metrics.training['ACC']
+    valid_acc = (
+        metrics.validation['ACC']
+        if metrics.validation is not None
+        else None
+    )
+
+    if not init_run:
+        acc = acc[1:]
+        valid_acc = (
+            valid_acc[1:]
+            if valid_acc is not None
+            else None
+        )
+
+    epochs = np.arange(1, len(acc) + 1)
+
+    fig, ax = plt.subplots(
+        figsize=figsize
+    )
+
+    ax.plot(epochs, acc, label="Training accuracy")
+
+    if valid_acc is not None and validation_loss:
+        valid_epochs = np.linspace(
+            1, len(acc), len(valid_acc)
+        )
+        ax.plot(valid_epochs, valid_acc, label="Validation accuracy")
+        ax.set_title("Training and Validation accuracy")
+    else:
+        ax.set_title("Training accuracy")
+
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Accuracy")
+
+    ax.set_ylim([None, 1])
 
     if log_scale:
         ax.set_yscale("log")
