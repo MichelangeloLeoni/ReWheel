@@ -2,10 +2,11 @@
 import math
 import matplotlib.pyplot as plt
 import numpy as np
+from ..engine import NeuralNetwork
 
 def plot_loss(
-        loss: list[float],
-        valid_loss: list[float] | None = None,
+        network: NeuralNetwork,
+        validation_loss: bool = True,
         file_path: str | None = None,
         log_scale: bool = False,
         **kwargs
@@ -38,6 +39,14 @@ def plot_loss(
     show_grid = kwargs.get("show_grid", True)
     linestyle = kwargs.get("linestyle", "--")
 
+    metrics = network.training_log.metrics
+    loss = metrics.training[network.loss]
+    valid_loss = (
+        metrics.validation[network.loss]
+        if metrics.validation is not None
+        else None
+    )
+
     epochs = np.arange(1, len(loss) + 1)
 
     fig, ax = plt.subplots(
@@ -46,7 +55,7 @@ def plot_loss(
 
     ax.plot(epochs, loss, label="Training loss")
 
-    if valid_loss is not None:
+    if valid_loss is not None and validation_loss:
         valid_epochs = np.linspace(
             1, len(loss), len(valid_loss)
         )
