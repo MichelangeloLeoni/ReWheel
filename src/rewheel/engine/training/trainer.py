@@ -16,6 +16,7 @@ from .steps import (
 )
 from .stopping import StoppingManager
 from ..classes import Metrics
+from ..hr_names import hr_dict
 
 # NeuralNetwork is only imported during type checking and
 # ignored during runtime, preventing circular imports while
@@ -102,14 +103,15 @@ class Trainer:
             next(iter(metrics.training.values()))
         )
 
-        message = f"Epoch {epoch}"
+        message = f"Epoch {epoch}:\n"
 
         for name, values in metrics.training.items():
-            message += f", {name}: {values[-1]:.5g}"
+            message += f"{hr_dict[name]}: {values[-1]:.5g}, "
+        message += "\n"
 
         if metrics.validation is not None:
             for name, values in metrics.validation.items():
-                message += f", validation {name}: {values[-1]:.5g}"
+                message += f"validation {hr_dict[name]}: {values[-1]:.5g}, "
 
         self._progress_logs.append(Text(message))
         live.update(Group(*self._progress_logs), refresh=True)

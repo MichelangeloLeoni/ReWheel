@@ -2,9 +2,8 @@
 """Module defining the TrainingLog dataclass."""
 from datetime import datetime
 from dataclasses import dataclass
-
 from .metrics import Metrics
-
+from ..hr_names import hr_dict
 
 @dataclass
 class TrainingLog:
@@ -86,12 +85,12 @@ class TrainingLog:
             "TrainingLog(",
             f"    seed={self.seed},",
             f"    epochs={epochs},",
-            f"    training_time={training_time},",
-            f"    avg_epoch_time={avg_epoch_time},",
-            f"    training_start={training_start},",
-            f"    training_stop={training_stop},",
-            f"    stopping_cause={self.stopping_cause},",
-            f"    best_epoch={self.best_epoch},",
+            f"    training time={training_time},",
+            f"    avg epoch time={avg_epoch_time},",
+            f"    training start={training_start},",
+            f"    training stop={training_stop},",
+            f"    stopping cause={self.stopping_cause},",
+            f"    best epoch={self.best_epoch},",
         ]
 
         if self.metrics is not None:
@@ -108,12 +107,12 @@ class TrainingLog:
 
                     prefix = (
                         "" if metric_type == "training"
-                        else "validation_"
+                        else "validation "
                     )
 
                     stdout.extend([
-                        f"    initial_{prefix}{name.lower()}={values[0]},",
-                        f"    final_{prefix}{name.lower()}={values[-1]},",
+                        f"    initial {prefix}{hr_dict[name]}={values[0]},",
+                        f"    final {prefix}{hr_dict[name]}={values[-1]},",
                     ])
 
         stdout.append(")")
