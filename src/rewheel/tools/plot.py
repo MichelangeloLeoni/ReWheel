@@ -162,8 +162,6 @@ def plot_accuracy(
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Accuracy")
 
-    ax.set_ylim([None, 1])
-
     if log_scale:
         ax.set_yscale("log")
 
