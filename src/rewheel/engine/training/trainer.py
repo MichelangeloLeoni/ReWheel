@@ -80,12 +80,7 @@ class Trainer:
         # Initialize TrainingLog instance
         self.training_log = TrainingLog(
             metrics=Metrics(
-                training={},
-                validation=(
-                    {}
-                    if self.nn.stopping_crit.min_delta_valid_loss is not None
-                    else None
-                )
+                training={}
             ),
             seed=seed,
             stopping_cause=[]
@@ -181,6 +176,15 @@ class Trainer:
             np.zeros_like(w) for w in self.nn.weights
         ]
 
+        self.training_log.metrics.validation = (
+            {}
+            if (
+                valid_input_vector is not None
+                and valid_target_vector is not None
+            )
+            else None
+        )
+
         # Initialize an instance of StoppingManager
         st = StoppingManager(
             nn=self.nn,
@@ -209,7 +213,10 @@ class Trainer:
                     computed_metrics=computed_metrics
                 )
 
-                if self.nn.stopping_crit.min_delta_valid_loss is not None:
+                if (
+                    valid_input_vector is not None
+                    and valid_target_vector is not None
+                ):
                     val_computed_metrics = propagate_valid(
                         nn=self.nn,
                         input_vector=valid_input_vector,

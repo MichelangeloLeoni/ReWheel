@@ -294,11 +294,12 @@ class NeuralNetwork:
         check_matching_samples(input_vector, target_vector)
 
         # Check if both validation vectors are passed to the function
-        if self.stopping_crit.min_delta_valid_loss is not None:
-            if valid_input_vector is None or valid_target_vector is None:
-                raise ValueError(
-                    "Both validation input vector and target vector must be passed during training."
-                )
+        only_input = valid_input_vector is not None and valid_target_vector is None
+        only_target = valid_input_vector is None and valid_target_vector is not None
+        if only_input or only_target:
+            raise ValueError(
+                "Both validation input vector and target vector must be passed during training."
+            )
         # Check validation vectors type
         if valid_input_vector is not None and valid_target_vector is not None:
             if not isinstance(valid_input_vector, np.ndarray):
