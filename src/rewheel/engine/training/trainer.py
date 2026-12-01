@@ -102,9 +102,9 @@ class Trainer:
 
         for name, values in metrics.training.items():
             message += f"{hr_dict[name]}: {values[-1]:.5g}, "
-        message += "\n"
 
         if metrics.validation is not None:
+            message += "\n"
             for name, values in metrics.validation.items():
                 message += f"validation {hr_dict[name]}: {values[-1]:.5g}, "
 
