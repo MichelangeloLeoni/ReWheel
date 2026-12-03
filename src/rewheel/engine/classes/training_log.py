@@ -8,7 +8,7 @@ from ..hr_names import hr_dict
 @dataclass
 class TrainingLog:
     """
-    Store the results and metadata of a neural network training session.
+    Stores the results and metadata of a neural network training session.
 
     Attributes
     ----------
@@ -23,20 +23,6 @@ class TrainingLog:
         Start and stop timestamps of the training session.
     best_epoch : int or None, default=None
         Epoch associated with the best validation performance.
-
-    Notes
-    -----
-    The class stores the information required to inspect and
-    reproduce a training session.
-
-    Training and validation metrics are stored in the ``metrics``
-    attribute, an instance of the ``Metrics`` dataclass.
-
-    The number of epochs is determined by the length of the
-    recorded training metrics.
-
-    The average epoch computation time is calculated as the
-    total training time divided by the number of epochs.
     """
     metrics: Metrics | None = None
     seed: int | None = None
@@ -53,8 +39,7 @@ class TrainingLog:
 
         # Determine the number of epochs.
         if self.metrics is not None and self.metrics.training:
-            first_metric = next(iter(self.metrics.training.values()))
-            epochs = len(first_metric)
+            epochs = len(next(iter(self.metrics.training.values())))
 
         # Compute training duration.
         if self.training_start_stop is not None:

@@ -4,28 +4,25 @@ from dataclasses import dataclass
 @dataclass
 class StoppingCriteria:
     """
-    Define the stopping criteria for neural network training.
+    Stores stopping criteria for neural network training.
 
     Attributes
     ----------
     epochs : int or None, default=None
-        Maximum number of training epochs. If None, this criterion
-        is not considered.
+        Maximum number of training epochs.
     min_delta_loss : tuple[float, int] or None, default=None
         Minimum required change in training loss and the number
         of consecutive epochs over which the change is evaluated.
-        If None, this criterion is not considered.
     min_gradient_norm : tuple[float, int] or None, default=None
         Minimum gradient norm and the number of consecutive epochs
         for which the gradient norm must satisfy the specified
-        condition. If None, this criterion is not considered.
+        condition.
     min_delta_valid_loss : tuple[float, int] or None, default=None
         Minimum required change in validation loss and the number
         of consecutive epochs over which the change is evaluated.
-        If None, this criterion is not considered.
     target_loss : float or None, default=None
         Target training loss. Training stops when this value is
-        reached. If None, this criterion is not considered.
+        reached.
 
     Raises
     ------

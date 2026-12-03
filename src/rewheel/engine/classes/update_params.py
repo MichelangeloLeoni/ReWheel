@@ -4,7 +4,7 @@ from dataclasses import dataclass
 @dataclass
 class UpdateParameters:
     """
-    Store the hyperparameters controlling the network weight updates.
+    Stores the hyperparameters controlling the network weight updates.
 
     Parameters
     ----------

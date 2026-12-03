@@ -5,16 +5,15 @@ from .. import activation_functions as af
 @dataclass
 class Architecture:
     """
-    Store and validate the architecture of a neural network.
+    Stores the architecture of a neural network.
 
     Parameters
     ----------
     input_vector_size : int
         Number of features in the input vectors.
     layers : list of tuple[int, str]
-        Network layer specifications. Each tuple contains the
-        number of neurons in the layer and the name of its
-        activation function.
+        Tuples containing the number of neurons in the layer
+        and the name of its activation function.
 
     Attributes
     ----------
@@ -36,23 +35,20 @@ class Architecture:
     The input layer is not included in ``layers``. Its size is
     stored separately in ``input_vector_size``.
 
-    The activation function names are case-insensitive and are
-    normalized to uppercase during initialization.
-
     Examples
     --------
     >>> architecture = Architecture(
     ...     input_vector_size=2,
     ...     layers=[
     ...         (3, "Linear"),
-    ...         (2, "Sigmoid"),
-    ...         (1, "SoftMax"),
+    ...         (2, "Relu"),
+    ...         (1, "Sigmoid"),
     ...     ],
     ... )
     >>> architecture.layers
     [3, 2, 1]
     >>> architecture.act_funcs
-    ['LINEAR', 'SIGMOID', 'SOFTMAX']
+    ['LINEAR', 'RELU', 'SIGMOID']
     """
     input_vector_size: int
     layers: list[tuple]

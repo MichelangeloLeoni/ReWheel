@@ -4,7 +4,7 @@ from dataclasses import dataclass
 @dataclass
 class TrainingParameters:
     """
-    Store the parameters controlling the neural network training process.
+    Stores the parameters controlling the neural network training process.
 
     Parameters
     ----------
