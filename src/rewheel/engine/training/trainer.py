@@ -1,6 +1,8 @@
 """Module containing the class responsible for training the neural network."""
+from tabnanny import verbose
 from typing import TYPE_CHECKING
 from collections import deque
+from contextlib import nullcontext
 from datetime import datetime
 import numpy as np
 from rich.live import Live
@@ -54,7 +56,8 @@ class Trainer:
             self,
             neural_network: "NeuralNetwork",
             metrics: tuple[str, ...],
-            init_weights: bool = True
+            init_weights: bool = True,
+            verbose: bool = True
             ):
         """
         Initializes the Trainer and prepares the neural network for training.
@@ -69,6 +72,7 @@ class Trainer:
         """
         self.nn = neural_network
         self.metrics = metrics
+        self.verbose = verbose
 
         if not init_weights and all(w is None for w in self.nn.weights):
             raise ValueError(
@@ -204,10 +208,12 @@ class Trainer:
         # Store training starting time in training_log
         self.training_log.training_start_stop = [datetime.now()]
 
-        with Live(
-            Group(),
-            refresh_per_second=10,
-            transient=False
+        with (
+            Live(
+                Group(),
+                refresh_per_second=10,
+                transient=False
+            ) if self.verbose else nullcontext(None)
         ) as live:
 
             # Loop until a stopping condition is met
@@ -243,7 +249,8 @@ class Trainer:
                     weights_gradients=weights_gradients
                 )
 
-                self._progress(live)
+                if self.verbose:
+                    self._progress(live)
 
                 # Stop training if a stopping condition is met
                 if self.training_log.stopping_cause:
@@ -271,7 +278,8 @@ class Trainer:
         # Store training stopping time in training_log
         self.training_log.training_start_stop.append(datetime.now())
 
-        self.log()
+        if self.verbose:
+            self.log()
 
         return self.training_log
 
