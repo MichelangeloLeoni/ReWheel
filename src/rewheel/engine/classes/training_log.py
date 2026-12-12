@@ -1,4 +1,3 @@
-
 """Module defining the TrainingLog dataclass."""
 from datetime import datetime
 from dataclasses import dataclass
@@ -30,7 +29,7 @@ class TrainingLog:
     training_start_stop: tuple[datetime, datetime] | None = None
     best_epoch: int | None = None
 
-    def __repr__(self):
+    def __repr__(self): # pylint: disable=too-many-locals
         epochs = None
         training_time = None
         avg_epoch_time = None

@@ -6,8 +6,19 @@ def compute_accuracy(
         true_classes: np.ndarray,
         multilabel: bool = False
         ) -> float:
-    """Compute classification accuracy."""
+    """
+    Computes classification accuracy.
 
+    Parameters
+    ----------
+    predicted_classes : np.ndarray
+        Vector containing the classes predicted by the network.
+    true_classes : np.ndarray
+        Vector containing the target classes of the examples.
+    multilabel : bool, default=False
+        True when the network task is multi-label classification.
+        False for binary classification or multi-class classification.
+    """
     if multilabel:
         return float(np.mean(
             np.all(predicted_classes == true_classes, axis=0)
@@ -23,21 +34,17 @@ def generate_confusion_matrix(
         n_classes: int
         ) -> np.ndarray:
     """
-    Compute the confusion matrix from true and predicted class labels.
-
-    Rows represent true classes, while columns represent predicted
-    classes. Each element indicates the number of samples assigned
-    to the corresponding true-predicted class pair.
+    Generates a confusion matrix.
 
     Parameters
     ----------
-    true_classes : np.ndarray
-        Array containing the true class indices.
     predicted_classes : np.ndarray
-        Array containing the predicted class indices.
+        Vector containing the classes predicted by the network.
+    true_classes : np.ndarray
+        Vector containing the target classes of the examples.
     n_classes : int
-        Number of classes. Determines the dimensions of the
-        resulting confusion matrix.
+        Dimension of the classes space.
+        For example: n_classes=2 for binary classification.
 
     Returns
     -------
@@ -53,7 +60,6 @@ def generate_confusion_matrix(
         (n_classes, n_classes),
         dtype=int
     )
-
     for true_class, predicted_class in zip(
             true_classes, predicted_classes
             ):
@@ -67,8 +73,29 @@ def compute_confusion_matrix(
         n_classes: int,
         multilabel: bool = False
         ) -> np.ndarray:
-    """Compute the confusion matrix."""
+    """
+    Computes confusion matrix.
 
+    Parameters
+    ----------
+    predicted_classes : np.ndarray
+        Vector containing the classes predicted by the network.
+    true_classes : np.ndarray
+        Vector containing the target classes of the examples.
+    n_classes : int
+        Dimension of the classes space.
+        For example: n_classes=2 for binary classification.
+    multilabel : bool, default=False
+        True when the network task is multi-label classification.
+        False for binary classification or multi-class classification.
+    
+    Returns
+    -------
+    np.ndarray
+        Confusion matrix of shape (n_classes, n_classes), where
+        element [i, j] represents the number of samples belonging
+        to class i and predicted as class j.
+    """
     if multilabel:
         return np.stack([
             generate_confusion_matrix(

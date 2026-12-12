@@ -13,9 +13,6 @@ def compute_hmse(
     ----------
     output_vectors : list of np.ndarray or np.ndarray
         Output vector of each layer in the neural network.
-        If a list or tuple is provided, the last element is used
-        as the final prediction. A single output array can also
-        be provided directly.
     target_vector : np.ndarray
         Target vectors containing the expected output values.
 
@@ -44,9 +41,6 @@ def compute_binary_cross_entropy(
     ----------
     output_vectors : list of np.ndarray or np.ndarray
         Output vector of each layer in the neural network.
-        If a list or tuple is provided, the last element is used
-        as the final prediction. A single output array can also
-        be provided directly.
     target_vector : np.ndarray
         Target vectors containing binary labels (0 or 1).
 
@@ -91,9 +85,6 @@ def compute_categorical_cross_entropy(
     ----------
     output_vectors : list of np.ndarray or np.ndarray
         Output vector of each layer in the neural network.
-        If a list or tuple is provided, the last element is used
-        as the final prediction. A single output array can also
-        be provided directly.
     target_vector : np.ndarray
         Target vectors, typically represented using one-hot
         encoding.
