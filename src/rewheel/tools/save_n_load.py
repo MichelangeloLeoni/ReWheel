@@ -39,10 +39,6 @@ def save_model(
     """
     Save a neural network model to disk.
 
-    The model is saved in a dedicated directory containing NumPy
-    files with the network architecture, weight matrices, training
-    configuration and training history, when available.
-
     If no model name is provided, a name based on the current date
     and time is generated.
 
@@ -80,9 +76,6 @@ def save_model(
     The training log contains information collected during training,
     such as loss history, validation loss, stopping cause, best epoch,
     random seed and training state.
-
-    Files are saved using NumPy's binary format, while the metadata
-    file provides a human-readable summary of the saved objects.
     """
     # Generate model name if not provided
     if model_name is None:
@@ -196,16 +189,6 @@ def load_model(
     - ``update_parameters.npy`` : Weight update parameters.
     - ``stopping_criteria.npy`` : Training stopping criteria.
     - ``training_log.npy`` : Training history.
-
-    The restored training log provides access to the information
-    collected during the original training process, including loss
-    history, validation loss, stopping cause, best epoch, random
-    seed and training state.
-
-    Notes
-    -----
-    Files are loaded using ``allow_pickle=True`` because the saved
-    objects include custom Python classes and object arrays.
     """
     # Load architecture
     architecture = np.load(

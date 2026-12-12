@@ -1,14 +1,43 @@
+"""Module containing function to split an autoencoder into an encoder and a decoder."""
 import numpy as np
 from ..engine import NeuralNetwork, Architecture
-from ..engine.evaluation.wrappers import metric_compatibility
 
 def encode(
-    network: NeuralNetwork,
-    splitting_layer: int | None = None,
-    encoder_loss: str | None = None,
-    decoder_loss: str | None = None
-    ) -> tuple[NeuralNetwork, NeuralNetwork]:
+        network: NeuralNetwork,
+        splitting_layer: int | None = None,
+        encoder_loss: str | None = None,
+        decoder_loss: str | None = None
+        ) -> tuple[NeuralNetwork, NeuralNetwork]:
+    """
+    Splits a trained autoencoder into an encoder and a decoder.
 
+    Parameters
+    ----------
+    network : NeuralNetwork
+        A trained autoencoder neural network.
+    splitting_layer : int, optional
+        The index of the layer where the autoencoder should be split.
+        If None, the layer with the smallest number of units is used.
+    encoder_loss : str, optional
+        The loss function to be used for the encoder. If None, the loss
+        function of the original autoencoder is used.
+    decoder_loss : str, optional
+        The loss function to be used for the decoder. If None, the loss
+        function of the original autoencoder is used.
+
+    Returns
+    -------
+    tuple[NeuralNetwork, NeuralNetwork]
+        A tuple containing the encoder and decoder neural networks.
+    
+    Raises
+    ------
+    ValueError
+        If the input and output layers of the autoencoder do not have the same
+        number of units
+    ValueError
+        If the weights of the autoencoder are not initialized.
+    """
     if network.architecture.input_vector_size != network.architecture.layers[-1]:
         raise ValueError(
             "To construct an autoencoder input and output layers number of units must match."
