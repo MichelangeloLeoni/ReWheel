@@ -238,7 +238,8 @@ class NeuralNetwork:
             target_vector: np.ndarray,
             metrics: tuple[str, ...] = (),
             valid_input_vector: np.ndarray | None = None,
-            valid_target_vector: np.ndarray | None = None
+            valid_target_vector: np.ndarray | None = None,
+            init_weights: bool = True
             ) -> None:
         """
         Train the neural network using the provided dataset.
@@ -326,7 +327,8 @@ class NeuralNetwork:
         # Initialize Trainer instance
         tr = Trainer(
             neural_network=self,
-            metrics=metrics
+            metrics=metrics,
+            init_weights=init_weights
         )
 
         # Start training loop

@@ -53,7 +53,8 @@ class Trainer:
     def __init__(
             self,
             neural_network: "NeuralNetwork",
-            metrics: tuple[str, ...]
+            metrics: tuple[str, ...],
+            init_weights: bool = True
             ):
         """
         Initializes the Trainer and prepares the neural network for training.
@@ -69,10 +70,19 @@ class Trainer:
         self.nn = neural_network
         self.metrics = metrics
 
-        # Initialize weights matrices
+        if not init_weights and all(w is None for w in self.nn.weights):
+            raise ValueError(
+                "Weights must be initialized if not previously initialized."
+            )
+
+        # Initialize network weights and retrieve the random seed
         seed = initialize_weights(
             architecture=self.nn.architecture,
-            weights=self.nn.weights,
+            weights=(
+                self.nn.weights
+                if init_weights
+                else [w.copy() for w in self.nn.weights]
+            ),
             bounds=self.nn.training_params.bounds,
             seed=self.nn.training_params.seed
         )
