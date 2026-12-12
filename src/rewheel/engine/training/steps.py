@@ -22,16 +22,10 @@ def propagate(
         nn: "NeuralNetwork",
         input_vector: np.ndarray,
         target_vector: np.ndarray,
-        metrics
+        metrics: tuple[str, ...]
         ) -> tuple[list[np.ndarray], float]:
     """
     Performs forward and backward propagation on a set of training samples.
-
-    Computes the network outputs through forward propagation, evaluates
-    the prediction errors, and calculates the weight gradients through
-    backward propagation. It also computes the loss over the training
-    samples.
-
     No weight updates are performed.
 
     Parameters
@@ -43,6 +37,8 @@ def propagate(
     target_vector : np.ndarray
         Target values corresponding to the training samples,
         arranged in columns.
+    metrics : tuple[str, ...]
+        A tuple containing the names of the metrics to compute.
 
     Returns
     -------
@@ -50,8 +46,8 @@ def propagate(
         A tuple containing:
         - weights_gradients : list of np.ndarray
             Gradients of the loss with respect to the network weights.
-        - loss : float
-            Loss computed over the training samples.
+        - computed_metrics : dict
+            Dictionary containing the computed metrics over the training samples.
     """
     results = forward_propagation(
         weights=nn.weights,
@@ -84,14 +80,11 @@ def propagate_valid(
         nn: "NeuralNetwork",
         input_vector: np.ndarray,
         target_vector: np.ndarray,
-        metrics
+        metrics: tuple[str, ...]
         ) -> float:
     """
-    Computes the loss over a set of validation samples.
-
-    Performs forward propagation to obtain the network predictions
-    and evaluates the corresponding loss. No gradients are computed
-    and the network weights remain unchanged.
+    Performs forward and computes metrics on a set of validation samples.
+    No weight updates are performed.
 
     Parameters
     ----------
@@ -102,11 +95,13 @@ def propagate_valid(
     target_vector : np.ndarray
         Target values corresponding to the validation samples,
         arranged in columns.
+    metrics : tuple[str, ...]
+        A tuple containing the names of the metrics to compute.
 
     Returns
     -------
     float
-        Loss computed over the validation samples.
+        Dictionary containing the computed metrics over the validation samples.
     """
     results = forward_propagation(
         weights=nn.weights,
@@ -133,14 +128,6 @@ def update_mini_batches(
     """
     Updates the network weights using shuffled mini-batches.
 
-    Shuffles the training samples, divides them into mini-batches
-    according to the configured batch size, and performs forward
-    propagation, backward propagation, and weight updates for each
-    mini-batch.
-
-    Weight deltas are retained between consecutive mini-batches
-    to support momentum-based updates.
-
     Parameters
     ----------
     nn : NeuralNetwork
@@ -155,10 +142,8 @@ def update_mini_batches(
         arranged in columns.
     seed : int or None, default=None
         Random seed used to shuffle the training samples.
-
         If an integer is provided, the same permutation is generated
         every time the function is called with that seed.
-
         If None, a new random seed is generated at each call,
         resulting in a different permutation.
 
@@ -168,19 +153,6 @@ def update_mini_batches(
         Weight deltas resulting from the final mini-batch update.
         These are used as the previous weight deltas in the next
         training iteration.
-
-    Notes
-    -----
-    The batch size is retrieved from the neural network training
-    parameters.
-
-    The final mini-batch may contain fewer samples than the configured
-    batch size if the number of training samples is not divisible
-    by the batch size.
-
-    Providing a fixed seed ensures reproducible shuffling across
-    function calls, while using None generates independent shuffling
-    sequences across calls.
     """
     batch_size = nn.training_params.batch_size
 

@@ -1,5 +1,4 @@
 """Module containing the class responsible for training the neural network."""
-from tabnanny import verbose
 from typing import TYPE_CHECKING
 from collections import deque
 from contextlib import nullcontext
@@ -37,21 +36,36 @@ class Trainer:
     Parameters
     ----------
     neural_network : NeuralNetwork
-        Neural network to be trained. The Trainer operates directly on
-        its weights, architecture, training parameters, and stopping
-        criteria.
+        Neural network to be trained.
+    metrics : tuple[str, ...]
+        A tuple containing the names of the metrics to compute during
+        training and validation.
+    init_weights : bool, default=True
+        Whether to initialize the network weights. If False, the network
+        weights must have been previously initialized.
+    verbose : bool, default=True
+        If True display training progress in real time.
 
     Attributes
     ----------
     nn : NeuralNetwork
         Neural network being trained.
+    metrics : tuple[str, ...]
+        Names of the metrics to compute during training and validation.
+    verbose : bool
+        Whether to display training progress in real time.
     training_log : TrainingLog
         Log containing training metrics, validation metrics (if enabled),
         initialization information, and stopping information.
     _progress_logs : deque
         Buffer retaining the ten most recent training progress messages.
-    """
 
+    Raises
+    ------
+    ValueError
+        If init_weights is False and network weights have not been
+        previously initialized.
+    """
     def __init__(
             self,
             neural_network: "NeuralNetwork",
@@ -59,27 +73,21 @@ class Trainer:
             init_weights: bool = True,
             verbose: bool = True
             ):
-        """
-        Initializes the Trainer and prepares the neural network for training.
-
-        Initializes the network weights according to its architecture
-        and training parameters.
-
-        Parameters
-        ----------
-        neural_network : NeuralNetwork
-            Neural network to be trained.
-        """
         self.nn = neural_network
         self.metrics = metrics
         self.verbose = verbose
 
+        # Check if weights need to be initialized and raise an error if the
+        # initialization if being skipped
         if not init_weights and all(w is None for w in self.nn.weights):
             raise ValueError(
                 "Weights must be initialized if not previously initialized."
             )
 
         # Initialize network weights and retrieve the random seed
+        # If init_weights is False, a copy of the current weights is passed
+        # to the function. This avoids modifying the original weights but
+        # still allows the function to run and return a generated seed
         seed = initialize_weights(
             architecture=self.nn.architecture,
             weights=(
@@ -103,20 +111,26 @@ class Trainer:
         # Initialize progress logs buffer
         self._progress_logs = deque(maxlen=10)
 
-    def _progress(self, live: Live) -> None:
-        """Display the last 10 training progress updates."""
-
+    def _progress(
+            self,
+            live: Live
+            ) -> None:
+        """
+        Displays the last 10 training progress updates.
+        Uses hr_dict to convert metric names to human-readable ones
+        to be printed in the console.
+        """
         metrics = self.training_log.metrics
 
+        # Iterate trought the dictioniary keys and take the first value
+        # a.k.a. a list of the first available computed metric to infer epoch number
         epoch = len(
             next(iter(metrics.training.values()))
         )
-
         message = f"Epoch {epoch}:\n"
 
         for name, values in metrics.training.items():
             message += f"{hr_dict[name]}: {values[-1]:.5g}, "
-
         if metrics.validation is not None:
             message += "\n"
             for name, values in metrics.validation.items():
@@ -135,37 +149,16 @@ class Trainer:
         """
         Executes the neural network training loop.
 
-        At each training iteration, the method:
-        1. Computes weight gradients and training loss through propagation.
-        2. Evaluates the configured stopping criteria using a
-           StoppingManager.
-        3. Stops training if one or more stopping criteria are met.
-        4. Updates the network weights using full-batch or mini-batch
-           gradient descent.
-
-        For mini-batch training, the training samples are shuffled and
-        divided into batches before the weight updates are performed.
-
-        Momentum-related updates are handled by retaining the weight
-        deltas from the previous update step.
-
-        The training start and end timestamps are recorded in the
-        associated TrainingLog.
-
         Parameters
         ----------
         input_vector : np.ndarray
-            Training input samples, arranged in columns.
+            Vector containing the input features for the training examples.
         target_vector : np.ndarray
-            Target values corresponding to the training samples,
-            arranged in columns.
-        valid_input_vector : np.ndarray or None, optional
-            Validation input samples, arranged in columns. Used to
-            evaluate validation loss when validation-based stopping
-            criteria are enabled. Defaults to None.
-        valid_target_vector : np.ndarray or None, optional
-            Target values corresponding to the validation samples,
-            arranged in columns. Defaults to None.
+            Vector containing the target values for the training examples.
+        valid_input_vector : np.ndarray or None, default=None
+            Vector containing the input features for the validation examples.
+        valid_target_vector : np.ndarray or None, default=None
+            Vector containing the target values for the validation examples.
 
         Returns
         -------
@@ -176,12 +169,6 @@ class Trainer:
 
         Notes
         -----
-        Training progress is displayed in real time in the console,
-        including training and validation losses when available.
-
-        The training log is printed automatically after training
-        is completed.
-
         The training loop terminates when at least one configured
         stopping criterion is met.
         """
@@ -190,6 +177,7 @@ class Trainer:
             np.zeros_like(w) for w in self.nn.weights
         ]
 
+        # Initialize the training and validation metrics in the training log
         self.training_log.metrics.validation = (
             {}
             if (
@@ -215,7 +203,6 @@ class Trainer:
                 transient=False
             ) if self.verbose else nullcontext(None)
         ) as live:
-
             # Loop until a stopping condition is met
             while True:
                 # Propagate through the network
@@ -229,6 +216,7 @@ class Trainer:
                     computed_metrics=computed_metrics
                 )
 
+                # If needed propagate the validation set trough the network
                 if (
                     valid_input_vector is not None
                     and valid_target_vector is not None
@@ -244,14 +232,13 @@ class Trainer:
                         validation=True
                     )
 
+                if self.verbose:
+                    self._progress(live)
+
                 # Evaluate stopping criteria
                 st.check_stopping(
                     weights_gradients=weights_gradients
                 )
-
-                if self.verbose:
-                    self._progress(live)
-
                 # Stop training if a stopping condition is met
                 if self.training_log.stopping_cause:
                     break
@@ -264,7 +251,6 @@ class Trainer:
                         previous_weights_deltas=previous_weights_deltas,
                         update_params=self.nn.update_params
                     )
-
                 # Mini-batch training
                 else:
                     previous_weights_deltas = update_mini_batches(
@@ -287,7 +273,7 @@ class Trainer:
             self
             ) -> None:
         """
-        Prints the training log to the console.
+        Prints the training log to the console, if available.
         """
         if self.training_log is not None:
             print(self.training_log)

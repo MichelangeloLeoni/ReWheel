@@ -2,9 +2,8 @@
 """Module for managing neural network training stopping criteria."""
 from typing import TYPE_CHECKING
 import numpy as np
-from ..classes import TrainingLog, Metrics
+from ..classes import TrainingLog
 from ..utils import compute_gradient_norm
-from .steps import propagate_valid
 
 # NeuralNetwork is only imported during type checking and
 # ignored during runtime, preventing circular imports while
@@ -55,7 +54,6 @@ class StoppingManager:
             ):
         self.nn = nn
         self.training_log = training_log
-        self.training_loss = nn.loss
 
         # Initialize stopping criteria states attributes
         self.gradient_norms = []
@@ -69,22 +67,15 @@ class StoppingManager:
             ) -> None:
         """
         Updates the early stopping state using the latest validation loss.
-
-        A new best model is recorded if the validation loss improves by
-        more than the configured minimum improvement threshold. Otherwise,
-        the number of consecutive epochs without sufficient improvement
-        is incremented.
-
-        When an improvement occurs, the current network weights are copied
-        and the corresponding epoch is stored in the training log.
         """
         min_delta, _ = self.nn.stopping_crit.min_delta_valid_loss
-        loss =  self.training_log.metrics.validation[self.training_loss]
+        loss =  self.training_log.metrics.validation[self.nn.loss]
 
         if loss[-1] < self.best_validation_loss - min_delta:
             self.best_validation_loss = loss[-1]
             self.epochs_no_improv = 0
 
+            # Copy the current weights as the best weights
             self.best_weights = [
                 w.copy() for w in self.nn.weights
             ]
@@ -98,14 +89,6 @@ class StoppingManager:
             ) -> list[str]:
         """
         Evaluates all configured training stopping criteria.
-
-        The following criteria are checked:
-        - Maximum number of epochs.
-        - Target training loss.
-        - Minimum variation in training loss.
-        - Minimum gradient norm.
-        - Early stopping based on validation loss.
-
         If early stopping is triggered, the network weights are restored
         to those corresponding to the best validation loss.
 
@@ -116,7 +99,7 @@ class StoppingManager:
             An empty list indicates that no stopping criterion was met.
         """
         causes = []
-        loss = self.training_log.metrics.training[self.training_loss]
+        loss = self.training_log.metrics.training[self.nn.loss]
 
         # Maximum number of epochs
         if (
@@ -166,7 +149,7 @@ class StoppingManager:
             self
             ) -> None:
         """
-        Restores the network weights to the best validation checkpoint.
+        Restores the network weights to the best validation epoch.
         """
         if self.best_weights is not None:
             self.nn.weights[:] = [
@@ -179,25 +162,10 @@ class StoppingManager:
             ) -> None:
         """
         Updates training metrics and checks whether training should stop.
-
-        At the end of each epoch, this method:
-        1. Records the training loss.
-        2. Computes and records the validation loss, if early stopping
-           based on validation loss is enabled.
-        3. Updates the early stopping state.
-        4. Computes and records the gradient norm, if the corresponding
-           stopping criterion is enabled.
-        5. Evaluates all stopping criteria and updates the training log
-           with the resulting stopping causes.
+        This acts as the public API of the class.
 
         Parameters
         ----------
-        valid_input_vector : np.ndarray
-            Input data used to evaluate the validation loss.
-        valid_target_vector : np.ndarray
-            Target values corresponding to the validation input data.
-        loss : float
-            Training loss computed during the current epoch.
         weights_gradients : list[np.ndarray]
             Weight gradient matrices computed during the current epoch.
         """
