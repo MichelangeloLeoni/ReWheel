@@ -1,4 +1,4 @@
-"""nn_simulator main module. Contains the NeuralNetwork class."""
+"""nn_simulator main API module. Contains the NeuralNetwork class."""
 import numpy as np
 from .classes import (
     TrainingParameters,
@@ -20,25 +20,19 @@ from .evaluation import compute_metrics
 
 class NeuralNetwork:
     """
-    Implement a feedforward neural network.
-
-    This class provides the main interface for creating, training and
-    using a neural network. It manages the network architecture, weight
-    matrices, training and update parameters, and training history.
-
-    The network supports saving and loading models, making predictions
-    and training using the configured optimization parameters.
-
+    Implements a feedforward neural network.
+    Provides methods for training, prediction and evaluation of the network.
+    
     Parameters
     ----------
     architecture : Architecture
         Architecture defining the number of neurons and activation
         functions in each layer.
-    training_parameters : TrainingParameters, default=None
+    training_parameters : TrainingParameters or None, default=None
         Parameters controlling the training process and its stopping
         criteria. If None, training parameters must be provided when
         calling the train method.
-    update_parameters : UpdateParameters, default=None
+    update_parameters : UpdateParameters or None, default=None
         Parameters controlling weight updates, including learning rate,
         momentum and regularization. If None, update parameters must be
         provided when calling the train method.
@@ -46,7 +40,7 @@ class NeuralNetwork:
         Criteria determining when the training process terminates.
         If None, they must be provided before calling the train method.
     loss : str, default='HMSE'
-        Loss function used to evaluate the network predictions
+        Loss function used to backpropagate andevaluate the network predictions
         during training.
 
     Attributes
@@ -55,8 +49,6 @@ class NeuralNetwork:
         Architecture of the neural network.
     weights : list of numpy.ndarray or None
         List of weight matrices connecting consecutive layers.
-        Initialized during the first training process or when loading
-        a model.
     update_params : UpdateParameters or None
         Parameters controlling weight updates.
     training_params : TrainingParameters or None
@@ -64,7 +56,7 @@ class NeuralNetwork:
     stopping_crit : StoppingCriteria or None
         Criteria determining when the training process terminates.
     loss : str
-        Loss function used to evaluate the network predictions
+        Loss function used to backpropagate andevaluate the network predictions
         during training.
     training_log : TrainingLog or None
         Log containing the results and history of the latest training
@@ -72,10 +64,9 @@ class NeuralNetwork:
 
     Notes
     -----
-    The input and target datasets are expected to have examples
-    arranged in columns.
+    The input and target data are expected to have examples
+    arranged in columns!!!
     """
-
     def __init__(
             self,
             architecture: Architecture,
@@ -157,18 +148,15 @@ class NeuralNetwork:
 
         Parameters
         ----------
-        update_params : UpdateParameters or None, default=None
-            Parameters controlling weight updates, including learning
-            rate, momentum and regularization.
-        training_params : TrainingParameters or None, default=None
-            Parameters controlling the training process, including
-            batch size and weight initialization settings.
-        stopping_crit : StoppingCriteria or None, default=None
+        update_params : UpdateParameters or None
+            Parameters controlling weight updates.
+        training_params : TrainingParameters or None
+            Parameters controlling the training process.
+        stopping_crit : StoppingCriteria or None
             Criteria determining when the training process terminates.
-        loss : str or None, default=None
-            Loss function used to evaluate network predictions during
-            training. Must be compatible with the output layer
-            activation function.
+        loss : str
+            Loss function used to backpropagate andevaluate the network predictions
+            during training.
 
         Raises
         ------
@@ -239,8 +227,7 @@ class NeuralNetwork:
             metrics: tuple[str, ...] = (),
             valid_input_vector: np.ndarray | None = None,
             valid_target_vector: np.ndarray | None = None,
-            init_weights: bool = True,
-            verbose: bool = True
+            **kwargs
             ) -> None:
         """
         Train the neural network using the provided dataset.
@@ -255,20 +242,24 @@ class NeuralNetwork:
         Parameters
         ----------
         input_vector : np.ndarray
-            Training input data, with features arranged in rows and
-            examples arranged in columns.
+            Training input data.
         target_vector : np.ndarray
-            Training target values, with output features arranged
-            in rows and examples arranged in columns.
+            Training target values.
+        metrics : tuple[str, ...], default=()
+            Evaluation metrics to compute during training.
         valid_input_vector : np.ndarray or None, default=None
-            Validation input data, with features arranged in rows
-            and examples arranged in columns. Required when
+            Validation input data. Required when
             validation-loss-based early stopping is enabled.
         valid_target_vector : np.ndarray or None, default=None
-            Validation target values, with output features arranged
-            in rows and examples arranged in columns. Required when
+            Validation target values. Required when
             validation-loss-based early stopping is enabled.
-
+        **kwargs
+            Additional keyword arguments for training configuration:
+            - init_weights : bool, default=True
+                Whether to initialize the network weights before training.
+            - verbose : bool, default=True
+                Whether to print training progress while training.
+            
         Raises
         ------
         ValueError
@@ -276,19 +267,15 @@ class NeuralNetwork:
             same number of examples.
         ValueError
             If validation input data is provided without validation
-            target data, or vice versa.
+            target data, or vice-versa.
         ValueError
             If validation-loss-based early stopping is enabled but
             either validation dataset is missing.
-
-        Notes
-        -----
-        The network weights are initialized by the Trainer if they
-        have not already been initialized.
-
-        The training results are stored in the ``training_log``
-        attribute.
         """
+        # Get optional keyword arguments
+        init_weights = kwargs.get('init_weights', True)
+        verbose = kwargs.get('verbose', True)
+
         # Check target_vector type
         if not isinstance(target_vector, np.ndarray):
             target_vector = np.asarray(target_vector)
@@ -358,11 +345,9 @@ class NeuralNetwork:
         Parameters
         ----------
         input_vector : np.ndarray
-            Input data, with features arranged in rows and
-            examples arranged in columns.
+            Input data.
         target_vector : np.ndarray
-            Target values, with output features arranged in rows
-            and examples arranged in columns.
+            Target values.
         metrics : tuple of str, default=()
             Evaluation metrics to compute.
         threshold : float, default=0.5
@@ -378,9 +363,22 @@ class NeuralNetwork:
         ------
         ValueError
             If input_vector and target_vector do not contain the
-            same number of examples, or if the requested metrics
+            same number of examples.
+        ValueError
+            If the requested metrics
             are unsupported or incompatible with the network.
+        ValueError
+            If the weights of the network are uninitialized, indicating that the
+            model has not been trained or loaded from memory.
         """
+        # Checks if the model has been trained or loaded from
+        # memory before attempting an evaluation
+        if all(w is None for w in self.weights):
+            raise RuntimeError(
+                "Cannot perform prediction: the model has not been trained or " \
+                "loaded from memory."
+            )
+
         # Check target vector type
         if not isinstance(target_vector, np.ndarray):
             target_vector = np.asarray(target_vector)
@@ -414,7 +412,7 @@ class NeuralNetwork:
             network=self
         )
 
-        if 'ACC' in results.keys():
+        if 'ACC' in results:
             print(f"Accuracy: {results['ACC']*100:.3g}%")
 
         return results

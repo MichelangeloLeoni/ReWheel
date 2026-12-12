@@ -25,8 +25,7 @@ def forward_propagation(
     weights : list of np.ndarray
         List of weights matrices of the neural network.
     act_funcs : list of str
-        List of activation functions of each layer
-        represented by a string.
+        List of activation functions of each layer.
     input_vector : np.ndarray
         Input vector to be forwarded into the neural network.
 
@@ -35,13 +34,11 @@ def forward_propagation(
     results : ForwardResults
         Object containing the intermediate results of the
         forward propagation:
-
             - output_vectors : list of np.ndarray
                 Outputs of each layer, including the input layer.
                 Bias terms are appended to the input and hidden layer
                 outputs, but not to the output layer. The final element
                 represents the network predictions.
-
             - computed_nets : list of np.ndarray
                 Net inputs of each layer, computed before applying
                 the corresponding activation function.
@@ -52,7 +49,7 @@ def forward_propagation(
         If numerical overflow is detected during forward propagation.
         This may occur when computed net values or layer activations
         exceed the numerically representable range, for example due
-        to excessively large weights or an overly high learning rate.
+        to excessively large weights or an high learning rate.
     """
     # Initialize ForwardResults instance
     num_layers = len(weights)
@@ -118,11 +115,9 @@ def backward_propagation(
     weights : list of np.ndarray
         List of weight matrices of the neural network.
     act_funcs : list of str
-        List of activation functions used by each layer,
-        represented by their corresponding names.
+        List of activation functions used by each layer.
     output_delta : np.ndarray
-        Delta vector of the output layer, computed from the network
-        prediction, target values, loss function and output activation.
+        Delta vector of the output layer.
 
     Returns
     -------
@@ -215,8 +210,7 @@ def update_weights(
     for weight, previous_delta, gradient in zip(
             weights,
             previous_weights_deltas,
-            weights_gradients,
-            strict=True
+            weights_gradients
             ):
         reg_term = update_params.lambda_ * weight
         # Avoid to regularize bias weights

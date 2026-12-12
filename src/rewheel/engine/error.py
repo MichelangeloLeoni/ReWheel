@@ -15,17 +15,15 @@ def compute_error(
     ----------
     output_vectors : list of np.ndarray or np.ndarray
         Output vector of each layer in the neural network.
-        If a list or tuple is provided, the last element is used
-        as the final prediction. A single output array can also
-        be provided directly.
     target_vector : np.ndarray
-        Target vector containing the expected output values.
+        Vector containing the target values for the training examples.
 
     Returns
     -------
     np.ndarray
         Residual error.
     """
+    # Automatically select the last output vector if a list is provided
     prediction = (
         output_vectors[-1]
         if isinstance(output_vectors, (list, tuple))

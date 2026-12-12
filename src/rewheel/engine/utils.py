@@ -12,7 +12,7 @@ def check_loss(
         loss: str
     ) -> None:
     """
-    Check whether the selected loss function is compatible with the
+    Checks whether the selected loss function is compatible with the
     output layer activation function.
 
     Parameters
@@ -28,13 +28,17 @@ def check_loss(
         If the loss function is not supported or is incompatible with
         the output layer activation function.
     """
+    # Convert to uppercase
     loss = loss.upper()
+
+    # Check if the selected loss is supported
     if loss not in loss_functions:
         raise ValueError(
             f"Loss function '{loss}' is not supported. "
             f"Supported loss functions are: {loss_functions}"
         )
 
+    # Check for output activation function and loss function compatibility
     output_activation = act_funcs[-1].upper()
     if loss == 'HMSE' and output_activation == 'SOFTMAX':
         raise ValueError(
@@ -54,7 +58,7 @@ def check_matching_features(
         array_2: np.ndarray
         ) -> None:
     """
-    Check whether two arrays have the same number of features.
+    Checks whether two arrays have the same number of features.
 
     Parameters
     ----------
@@ -68,7 +72,6 @@ def check_matching_features(
     ValueError
         If the arrays have different numbers of features.
     """
-
     if array_1.shape[0] != array_2.shape[0]:
         raise ValueError(
             "Arrays must have the same number of features. "
@@ -80,7 +83,7 @@ def check_matching_samples(
         array_2: np.ndarray
         ) -> None:
     """
-    Check whether two arrays have the same number of samples.
+    Checks whether two arrays have the same number of samples.
 
     Parameters
     ----------
@@ -94,21 +97,18 @@ def check_matching_samples(
     ValueError
         If the arrays have different numbers of samples.
     """
-
     if array_1.shape[1] != array_2.shape[1]:
         raise ValueError(
             "Arrays must have the same number of samples. "
             f"Got {array_1.shape[1]} and {array_2.shape[1]}."
         )
 
-def check_input(func: callable) -> callable:
+def check_input(
+        func: callable
+        ) -> callable:
     """
     Decorator that validates and converts the input vector before
     passing it to a neural network method.
-
-    The input vector is converted to a np.ndarray if necessary.
-    Its first dimension is then checked against the number of
-    input units specified in the network architecture.
 
     Parameters
     ----------
@@ -120,8 +120,7 @@ def check_input(func: callable) -> callable:
     Returns
     -------
     callable
-        Wrapped method that validates the input vector before
-        executing the original function.
+        Wrapped method that validates the input vector.
 
     Raises
     ------
@@ -251,10 +250,7 @@ def initialize_weights(
     seed : int or None, default=None
         Seed used to initialize the random number generator.
         If None, a random seed is generated automatically.
-        The generated seed can be saved and reused to reproduce
-        the same initial weights, provided that the network
-        architecture and bounds remain unchanged.
-    
+
     Returns
     -------
     seed : int

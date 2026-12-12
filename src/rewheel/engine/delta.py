@@ -19,8 +19,7 @@ def compute_delta(
         Array containing the propagated delta coming from the previous layer.
         For the output layer is simply the residual error vector.
     act_func : str
-        Activation function of the layer, represented by a
-        string. Needed to compute it's derivative.
+        Activation function of the layer.
     computed_net : np.ndarray
         Net vector of the layer, previously computed during
         forwarding.
@@ -28,7 +27,7 @@ def compute_delta(
     Returns
     -------
     np.ndarray
-        Computed delta vector of the layer.
+        Computed delta vector of the current layer.
     """
     # Here * performs element-wise matrix product
     return propagated_error * (
@@ -51,46 +50,40 @@ def compute_output_delta(
         Results of the forward propagation, containing the network
         predictions and the net input of each layer.
     target_vector : np.ndarray
-        Target values corresponding to the input samples.
+        Vector containing the target values for the training examples.
     act_func : str
-        Activation function used by the output layer, represented
-        by its corresponding name.
+        Activation function used by the output layer.
     loss : str
         Loss function used to compute the training error.
-        Supported loss functions are HMSE, BCE and CCE.
 
     Returns
     -------
     output_delta : np.ndarray
-        Delta vector of the output layer, used to initialize
-        backpropagation. Its computation depends on the selected
-        loss function:
-
-        - HMSE: computes the delta by applying the derivative
-          of the output activation function to the error vector.
-        - BCE and CCE: directly uses the error vector as the
-          output delta.
+        Delta vector of the output layer.
     """
+    # Automatically select the last activation function if a list is provided
     act_func = (
         act_func[-1]
         if isinstance(act_func, (list, tuple))
         else act_func
     )
 
+    # compute the residual error on the output layer
     error_vector = compute_error(
         output_vectors=forward_results.output_vectors,
         target_vector=target_vector
     )
 
     output_delta = None
+    # For HMSE, is the residual error multiplied by the derivative of the activation function
     if loss == 'HMSE':
         output_delta = compute_delta(
             propagated_error=error_vector,
             act_func=act_func,
             computed_net=forward_results.computed_nets[-1]
         )
-
-    if loss in ('BCE', 'CCE'):
+    # For BCE and CCE, the output delta is directly the residual error
+    elif loss in ('BCE', 'CCE'):
         output_delta = error_vector
 
     return output_delta
