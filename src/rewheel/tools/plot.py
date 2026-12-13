@@ -13,20 +13,22 @@ def plot_loss(
         **kwargs
         ) -> None:
     """
-    Plot the training and validation loss over epochs.
+    Plot the training and validation loss over epochs. 
 
     Parameters
     ----------
-    loss : list of float
-        Training loss values, one for each epoch.
-    valid_loss : list of float or None, default=None
-        Validation loss values, one for each epoch.
+    network : NeuralNetwork
+        Trained neural network.
+    validation_loss : list of float or None, default=None
+        Validation loss values.
         If None, only the training loss is plotted.
     file_path : str or None, default=None
         Path where the plot should be saved.
         If None, the plot is displayed instead.
     log_scale : bool, default=False
         If True set the plot y-axis scale to logarithmic.
+    init_run : bool, default=False
+        If True, include the initial loss (before the first epoch).
     **kwargs
         Additional keyword arguments for plot customization:
         - figsize : tuple of float, optional
@@ -36,10 +38,7 @@ def plot_loss(
         - linestyle : str, optional
             Grid line style. Defaults to '--'.
     """
-    figsize = kwargs.get("figsize", (10, 6))
-    show_grid = kwargs.get("show_grid", True)
-    linestyle = kwargs.get("linestyle", "--")
-
+    # Automatically retrive loss and validation loss
     metrics = network.training_log.metrics
     loss = metrics.training[network.loss]
     valid_loss = (
@@ -48,6 +47,7 @@ def plot_loss(
         else None
     )
 
+    # Remove the first element (random weights) if init_run is False
     if not init_run:
         loss = loss[1:]
         valid_loss = (
@@ -59,9 +59,8 @@ def plot_loss(
     epochs = np.arange(1, len(loss) + 1)
 
     fig, ax = plt.subplots(
-        figsize=figsize
+        figsize=kwargs.get("figsize", (10, 6))
     )
-
     ax.plot(epochs, loss, label="Training loss")
 
     if valid_loss is not None and validation_loss:
@@ -75,13 +74,14 @@ def plot_loss(
 
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Loss")
-
     if log_scale:
         ax.set_yscale("log")
-
-    ax.grid(visible=show_grid, linestyle=linestyle, alpha=0.5)
+    ax.grid(
+        visible=kwargs.get("show_grid", True),
+        linestyle=kwargs.get("linestyle", "--"),
+        alpha=0.5
+    )
     ax.legend()
-
     fig.tight_layout()
 
     if file_path is not None:
@@ -92,27 +92,29 @@ def plot_loss(
 
 def plot_accuracy(
         network: NeuralNetwork,
-        validation_loss: bool = True,
+        validation_acc: bool = True,
         file_path: str | None = None,
         log_scale: bool = False,
         init_run: bool = False,
         **kwargs
         ) -> None:
     """
-    Plot the training and validation loss over epochs.
+    Plot the training and validation accuracy over epochs.
 
     Parameters
     ----------
-    loss : list of float
-        Training loss values, one for each epoch.
-    valid_loss : list of float or None, default=None
-        Validation loss values, one for each epoch.
-        If None, only the training loss is plotted.
+    network : NeuralNetwork
+        Trained neural network.
+    validation_acc : bool, default=True
+        Validation accuracy values.
+        If None, only the training accuracy is plotted.
     file_path : str or None, default=None
         Path where the plot should be saved.
         If None, the plot is displayed instead.
     log_scale : bool, default=False
         If True set the plot y-axis scale to logarithmic.
+    init_run : bool, default=False
+        If True, include the initial accuracy (before the first epoch).
     **kwargs
         Additional keyword arguments for plot customization:
         - figsize : tuple of float, optional
@@ -122,10 +124,7 @@ def plot_accuracy(
         - linestyle : str, optional
             Grid line style. Defaults to '--'.
     """
-    figsize = kwargs.get("figsize", (10, 6))
-    show_grid = kwargs.get("show_grid", True)
-    linestyle = kwargs.get("linestyle", "--")
-
+    # Automatically retrive accuracy and validation accuracy
     metrics = network.training_log.metrics
     acc = metrics.training['ACC']
     valid_acc = (
@@ -134,6 +133,7 @@ def plot_accuracy(
         else None
     )
 
+    # Remove the first element (random weights) if init_run is False
     if not init_run:
         acc = acc[1:]
         valid_acc = (
@@ -145,12 +145,11 @@ def plot_accuracy(
     epochs = np.arange(1, len(acc) + 1)
 
     fig, ax = plt.subplots(
-        figsize=figsize
+        figsize=kwargs.get("figsize", (10, 6))
     )
 
     ax.plot(epochs, acc, label="Training accuracy")
-
-    if valid_acc is not None and validation_loss:
+    if valid_acc is not None and validation_acc:
         valid_epochs = np.linspace(
             1, len(acc), len(valid_acc)
         )
@@ -161,13 +160,14 @@ def plot_accuracy(
 
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Accuracy")
-
     if log_scale:
         ax.set_yscale("log")
-
-    ax.grid(visible=show_grid, linestyle=linestyle, alpha=0.5)
+    ax.grid(
+        visible=kwargs.get("show_grid", True),
+        linestyle=kwargs.get("linestyle", "--"),
+        alpha=0.5
+    )
     ax.legend()
-
     fig.tight_layout()
 
     if file_path is not None:
@@ -204,42 +204,30 @@ def plot_confusion(
         - fmt : str, optional
             Number format for cell annotations. Defaults to 'd'.
     """
-    cmap = kwargs.get("cmap", "Blues")
-    annot = kwargs.get("annot", True)
-    fmt = kwargs.get("fmt", "d")
+    if matrix.ndim == 2:
+        fig, ax = plt.subplots(figsize=kwargs.get("figsize", (8, 6)))
 
-    def draw_heatmap(ax, data, title=None):
-        """Helper function that creates the matrix heatmap."""
-        im = ax.imshow(data, cmap=cmap)
-
-        if title is not None:
-            ax.set_title(title)
-
+        im = ax.imshow(matrix, cmap=kwargs.get("cmap", "Blues"))
+        ax.set_title("Confusion Matrix")
         ax.set_xlabel("Predicted label")
         ax.set_ylabel("True label")
+        ax.set_xticks(np.arange(matrix.shape[1]))
+        ax.set_yticks(np.arange(matrix.shape[0]))
 
-        ax.set_xticks(np.arange(data.shape[1]))
-        ax.set_yticks(np.arange(data.shape[0]))
-
-        if annot:
-            threshold = data.max() / 2
-            for i in range(data.shape[0]):
-                for j in range(data.shape[1]):
+        if kwargs.get("annot", True):
+            threshold = matrix.max() / 2
+            for i in range(matrix.shape[0]):
+                for j in range(matrix.shape[1]):
                     ax.text(
-                        j, i, format(data[i, j], fmt),
+                        j, i,
+                        format(matrix[i, j], kwargs.get("fmt", "d")),
                         ha="center",
                         va="center",
-                        color="white" if data[i, j] > threshold else "black"
+                        color="white" if matrix[i, j] > threshold else "black"
                     )
 
-        return im
-
-    if matrix.ndim == 2:
-        fig, ax = plt.subplots(
-            figsize=kwargs.get("figsize", (8, 6))
-        )
-        im = draw_heatmap(ax, matrix, "Confusion Matrix")
         fig.colorbar(im, ax=ax)
+
     else:
         n_classes = matrix.shape[0]
         n_cols = math.ceil(math.sqrt(n_classes))
@@ -253,14 +241,29 @@ def plot_confusion(
         )
 
         for i, ax in enumerate(axes.flat):
-            if i < n_classes:
-                im = draw_heatmap(
-                    ax,
-                    matrix[i],
-                    f"Class {i}"
-                )
-            else:
+            if i >= n_classes:
                 ax.set_visible(False)
+                continue
+
+            data = matrix[i]
+            im = ax.imshow(data, cmap=kwargs.get("cmap", "Blues"))
+            ax.set_title(f"Class {i}")
+            ax.set_xlabel("Predicted label")
+            ax.set_ylabel("True label")
+            ax.set_xticks(np.arange(data.shape[1]))
+            ax.set_yticks(np.arange(data.shape[0]))
+
+            if kwargs.get("annot", True):
+                threshold = data.max() / 2
+                for j in range(data.shape[0]):
+                    for k in range(data.shape[1]):
+                        ax.text(
+                            k, j,
+                            format(data[j, k], kwargs.get("fmt", "d")),
+                            ha="center",
+                            va="center",
+                            color="white" if data[j, k] > threshold else "black"
+                        )
 
         fig.colorbar(im, ax=axes.ravel().tolist())
 
@@ -321,7 +324,6 @@ def compact_plot(
             Number format for confusion matrix annotations.
             Defaults to 'd'.
     """
-
     figsize = kwargs.get("figsize", (16, 5))
     show_grid = kwargs.get("show_grid", True)
     linestyle = kwargs.get("linestyle", "--")
