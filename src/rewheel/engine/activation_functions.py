@@ -87,6 +87,9 @@ af_list = {
     "RELU": relu,
     "RELU_DERIVATIVE": relu_derivative,
 
+    "TANH": tanh,
+    "TANH_DERIVATIVE": tanh_derivative,
+
     "SOFTMAX": softmax,
     "SOFTMAX_DERIVATIVE": softmax_derivative,
 }
