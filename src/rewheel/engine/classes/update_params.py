@@ -20,6 +20,8 @@ class UpdateParameters:
     decay_rate : float or None, default=None
         Exponential decay rate of eta, following the equation:
             eta_new = eta_old * (decay_rate)**(epoch)
+    init_eta : float or None, default=None
+        Initial value of the learning rate exponential decay.
 
     Notes
     -----
@@ -43,3 +45,4 @@ class UpdateParameters:
     alpha: float = 0.0
     lambda_: float = 0.0
     decay_rate: float | None = None
+    init_eta: float | None = None

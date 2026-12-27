@@ -56,8 +56,6 @@ class Trainer:
         Names of the metrics to compute during training and validation.
     verbose : bool
         Whether to display training progress in real time.
-    initial_eta : float
-        Initial configured learning rate eta.
     training_log : TrainingLog
         Log containing training metrics, validation metrics (if enabled),
         initialization information, and stopping information.
@@ -80,7 +78,6 @@ class Trainer:
         self.nn = neural_network
         self.metrics = metrics
         self.verbose = verbose
-        self.initial_eta = self.nn.update_params.eta
 
         # Check if weights need to be initialized and raise an error if the
         # initialization if being skipped
@@ -258,7 +255,7 @@ class Trainer:
                     epoch = len(next(iter(self.training_log.metrics.training.values()))) - 1
 
                     self.nn.update_params.eta = (
-                        self.initial_eta *
+                        self.nn.update_params.init_eta *
                         self.nn.update_params.decay_rate ** epoch
                     )
                     self.training_log.eta.append(self.nn.update_params.eta)
