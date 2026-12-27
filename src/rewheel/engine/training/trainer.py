@@ -56,6 +56,8 @@ class Trainer:
         Names of the metrics to compute during training and validation.
     verbose : bool
         Whether to display training progress in real time.
+    initial_eta : float
+        Initial configured learning rate eta.
     training_log : TrainingLog
         Log containing training metrics, validation metrics (if enabled),
         initialization information, and stopping information.
