@@ -7,6 +7,8 @@ import numpy as np
 from rich.live import Live
 from rich.console import Group
 from rich.text import Text
+
+from rewheel.engine.classes import update_params
 from ..classes import TrainingLog
 from ..utils import initialize_weights
 from .steps import (
@@ -106,7 +108,12 @@ class Trainer:
                 training={}
             ),
             seed=seed,
-            stopping_cause=[]
+            stopping_cause=[],
+            eta=(
+                []
+                if self.nn.update_params.decay_rate is not None
+                else None
+            )
         )
 
         # Initialize progress logs buffer
@@ -252,6 +259,7 @@ class Trainer:
                         self.initial_eta *
                         self.nn.update_params.decay_rate ** epoch
                     )
+                    self.training_log.eta.append(self.nn.update_params.eta)
 
                 # Full-batch training
                 if self.nn.training_params.batch_size is None:
