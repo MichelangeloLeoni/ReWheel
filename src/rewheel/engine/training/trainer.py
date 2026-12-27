@@ -253,7 +253,7 @@ class Trainer:
 
                 # Update learning rate if needed
                 if self.nn.update_params.decay_rate is not None:
-                    epoch = len(next(iter(self.training_log.metrics.training.values())))
+                    epoch = len(next(iter(self.training_log.metrics.training.values()))) - 1
 
                     self.nn.update_params.eta = (
                         self.initial_eta *
