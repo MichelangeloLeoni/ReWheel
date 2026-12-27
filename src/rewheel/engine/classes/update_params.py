@@ -17,6 +17,9 @@ class UpdateParameters:
     lambda_ : float, default=0.0
         L2 regularization coefficient controlling the strength
         of the weight decay.
+    decay_rate : float or None, default=None
+        Exponential decay rate of eta, following the equation:
+            eta_new = eta_old * (decay_rate)**(epoch)
 
     Notes
     -----
@@ -39,3 +42,4 @@ class UpdateParameters:
     eta: float
     alpha: float = 0.0
     lambda_: float = 0.0
+    decay_rate: float | None = None

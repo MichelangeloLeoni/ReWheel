@@ -76,6 +76,7 @@ class Trainer:
         self.nn = neural_network
         self.metrics = metrics
         self.verbose = verbose
+        self.initial_eta = self.nn.update_params.eta
 
         # Check if weights need to be initialized and raise an error if the
         # initialization if being skipped
@@ -242,6 +243,15 @@ class Trainer:
                 # Stop training if a stopping condition is met
                 if self.training_log.stopping_cause:
                     break
+
+                # Update learning rate if needed
+                if self.nn.update_params.decay_rate is not None:
+                    epoch = len(next(iter(self.training_log.metrics.training.values())))
+
+                    self.nn.update_params.eta = (
+                        self.initial_eta *
+                        self.nn.update_params.decay_rate ** epoch
+                    )
 
                 # Full-batch training
                 if self.nn.training_params.batch_size is None:

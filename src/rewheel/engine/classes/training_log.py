@@ -22,12 +22,15 @@ class TrainingLog:
         Start and stop timestamps of the training session.
     best_epoch : int or None, default=None
         Epoch associated with the best validation performance.
+    eta : list[float] or None, default=None
+        Value of learning rate eta over training epochs.
     """
     metrics: Metrics | None = None
     seed: int | None = None
     stopping_cause: list[str] | None = None
     training_start_stop: tuple[datetime, datetime] | None = None
     best_epoch: int | None = None
+    eta: list[float] | None = None
 
     def __repr__(self): # pylint: disable=too-many-locals
         epochs = None
@@ -76,6 +79,12 @@ class TrainingLog:
             f"    stopping cause={self.stopping_cause},",
             f"    best epoch={self.best_epoch},",
         ]
+
+        if self.eta is not None:
+            stdout.extend([
+                f"    initial eta={self.eta[0]},",
+                f"    final eta={self.eta[-1]},",
+            ])
 
         if self.metrics is not None:
             for metric_type, metric_values in (
